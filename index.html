@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 FOTA - Firmware Update System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-card glass-card">
+                <div class="login-header">
+                    <div class="logo">
+                        <div class="chip-icon">🔧</div>
+                        <h1>ESP32 FOTA</h1>
+                        <p>Firmware Update System</p>
+                    </div>
+                </div>
+                
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" id="username" name="username" class="form-control" placeholder="Enter username" required>
+                        <div class="input-icon">👤</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="Enter password" required>
+                        <div class="input-icon">🔒</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn--primary btn--full-width login-btn">
+                        <span class="btn-text">Login to Dashboard</span>
+                        <div class="btn-loader hidden">⟳</div>
+                    </button>
+                    
+                    <div id="loginError" class="error-message hidden"></div>
+                </form>
+            </div>
+            
+            <div class="device-info-card glass-card">
+                <h3>Device Information</h3>
+                <div class="device-specs">
+                    <div class="spec-item">
+                        <span class="spec-label">Chip Model:</span>
+                        <span class="spec-value">ESP32</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Flash Size:</span>
+                        <span class="spec-value">4MB</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Max Upload:</span>
+                        <span class="spec-value">4MB</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">Format:</span>
+                        <span class="spec-value">.bin files</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Page -->
+    <div id="uploadPage" class="page">
+        <div class="upload-container">
+            <header class="dashboard-header">
+                <div class="header-content">
+                    <div class="header-left">
+                        <div class="logo-small">
+                            <div class="chip-icon">🔧</div>
+                            <h2>ESP32 FOTA Dashboard</h2>
+                        </div>
+                    </div>
+                    <div class="header-right">
+                        <button id="logoutBtn" class="btn btn--outline btn--sm">
+                            <span>Logout</span>
+                            <div class="logout-icon">⏻</div>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="dashboard-main">
+                <div class="dashboard-grid">
+                    <!-- Device Status Panel -->
+                    <div class="status-panel glass-card">
+                        <h3>Device Status</h3>
+                        <div class="status-grid">
+                            <div class="status-item">
+                                <div class="status-icon online">📡</div>
+                                <div class="status-info">
+                                    <span class="status-label">Connection</span>
+                                    <span class="status-value online">Online</span>
+                                </div>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-icon">🌐</div>
+                                <div class="status-info">
+                                    <span class="status-label">IP Address</span>
+                                    <span class="status-value">192.168.1.100</span>
+                                </div>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-icon">💾</div>
+                                <div class="status-info">
+                                    <span class="status-label">Free Heap</span>
+                                    <span class="status-value" id="freeHeap">245760 bytes</span>
+                                </div>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-icon">⏰</div>
+                                <div class="status-info">
+                                    <span class="status-label">Uptime</span>
+                                    <span class="status-value" id="uptime">3600s</span>
+                                </div>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-icon">📶</div>
+                                <div class="status-info">
+                                    <span class="status-label">WiFi RSSI</span>
+                                    <span class="status-value">-45 dBm</span>
+                                </div>
+                            </div>
+                            <div class="status-item">
+                                <div class="status-icon">🏠</div>
+                                <div class="status-info">
+                                    <span class="status-label">Hostname</span>
+                                    <span class="status-value">esp32-fota</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Panel -->
+                    <div class="upload-panel glass-card">
+                        <h3>Firmware Upload</h3>
+                        
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-content">
+                                <div class="upload-icon">📁</div>
+                                <h4>Drop firmware file here</h4>
+                                <p>or click to browse</p>
+                                <div class="file-requirements">
+                                    <span>• Maximum size: 4MB</span>
+                                    <span>• Format: .bin files only</span>
+                                </div>
+                            </div>
+                            <input type="file" id="fileInput" accept=".bin" hidden>
+                        </div>
+
+                        <div id="fileSelected" class="file-selected hidden">
+                            <div class="selected-file">
+                                <div class="file-icon">📄</div>
+                                <div class="file-info">
+                                    <span class="file-name" id="fileName"></span>
+                                    <span class="file-size" id="fileSize"></span>
+                                </div>
+                                <button class="remove-file" id="removeFile">✕</button>
+                            </div>
+                            
+                            <button id="uploadBtn" class="btn btn--primary btn--full-width upload-btn">
+                                <span class="btn-text">Upload Firmware</span>
+                                <div class="btn-loader hidden">⟳</div>
+                            </button>
+                        </div>
+
+                        <div id="uploadProgress" class="upload-progress hidden">
+                            <div class="progress-info">
+                                <span>Uploading firmware...</span>
+                                <span id="progressPercent">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <div class="progress-status" id="progressStatus">Preparing upload...</div>
+                        </div>
+
+                        <div id="uploadResult" class="upload-result hidden">
+                            <div class="result-icon" id="resultIcon"></div>
+                            <div class="result-message" id="resultMessage"></div>
+                            <button id="uploadAnother" class="btn btn--secondary btn--sm hidden">Upload Another File</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
